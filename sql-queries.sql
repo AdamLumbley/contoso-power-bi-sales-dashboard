@@ -53,3 +53,18 @@ WITH base AS (
 SELECT *
 FROM base
 ORDER BY Orders DESC;
+
+-- Exploration: % of total gross profit by product category
+
+WITH category_share AS (
+    SELECT p.CategoryName,
+           SUM(s.UnitPrice * s.Quantity) - SUM(s.UnitCost * s.Quantity) AS gross_profit
+    FROM Data.Sales s
+    JOIN Data.Product p ON s.ProductKey = p.ProductKey
+    GROUP BY p.CategoryName
+)
+SELECT CategoryName,
+       gross_profit,
+       100.0 * gross_profit / SUM(gross_profit) OVER () AS percent_of_total
+FROM category_share
+ORDER BY gross_profit DESC;
